@@ -1,0 +1,22 @@
+# Environment config
+.env*
+
+# Cache
+.npm
+
+# Node
+node_modules
+
+# Git config
+.git
+.gitignore
+
+#Docker config
+.dockerignore
+
+#Other
+*.md
+
+#Poll
+__pycache__/
+*.pyc
