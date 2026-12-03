@@ -1,9 +1,9 @@
 FROM maven:3.10.2-eclipse-temurin-25 AS build
 WORKDIR /app
 COPY pom.xml .
-RUN mvn dependency:resolve
+RUN --mount=type=cache,target=/root/.m2 mvn dependency:resolve
 COPY src ./src
-RUN mvn package
+RUN --mount=type=cache,target=/root/.m2 mvn package
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
