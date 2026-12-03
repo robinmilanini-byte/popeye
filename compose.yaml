@@ -10,6 +10,7 @@ services:
     build: ./result
     ports:
       - "8081:80"
+    restart: on-failure
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -19,6 +20,7 @@ services:
 
   worker:
     build: ./worker
+    restart: on-failure
     environment:
       REDIS_HOST: redis
       POSTGRES_HOST: postgres
