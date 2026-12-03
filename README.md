@@ -71,6 +71,9 @@ What has been done:
 - `poll` and `result` are the only containers that expose ports, as they are the only ones visible on the front end.
 - The backend, on the other hand, does not expose any ports (worker, Redis, and PostgreSQL) because this helps secure the backend, which is responsible for running all the containers.
 - To avoid exposing the secret, the password variable has been placed in an .env file to automate the process and added to .gitignore to prevent it from being leaked when the project is pushed.
+- Added a named Docker volume for the PostgreSQL data directory, so the votes survive `docker compose down` and container recreation (only `docker compose down -v` deletes them).
+- Added `restart: on-failure` policies to the worker and result services, so they recover automatically if PostgreSQL is temporarily unavailable (the worker exits on a failed database write, and result loses its connection mid-run).
+- Added a BuildKit cache mount for the Maven dependencies in the worker Dockerfile, so changing a dependency version in `pom.xml` does not re-download the whole dependency cache.
 
 ## How to run
 
@@ -79,3 +82,5 @@ Docker Compose requires the .env file.
 To launch it, simply run this command: docker compose up --build
 Once the command has been run, just open a browser and enter http://localhost:8080 and http://localhost:8081 to launch the poll (8080) and the results page (8081).
 Once a vote has been cast in the poll, the results page displays the vote in real time.
+
+Note: `docker compose down` keeps the vote history (it is stored in a named volume), but `docker compose down -v` deletes the volume and all votes with it.
