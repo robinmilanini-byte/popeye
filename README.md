@@ -60,7 +60,9 @@ This application expects:
 
 ## My part
 
+---
 author: Robin Milanini
+---
 
 The project requires Docker and Docker Compose.
 What has been done:
