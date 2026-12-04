@@ -72,12 +72,26 @@ What has been done:
 - The backend, on the other hand, does not expose any ports (worker, Redis, and PostgreSQL) because this helps secure the backend, which is responsible for running all the containers.
 - To avoid exposing the secret, the password variable has been placed in an .env file to automate the process and added to .gitignore to prevent it from being leaked when the project is pushed.
 - Added a named Docker volume for the PostgreSQL data directory, so the votes survive `docker compose down` and container recreation (only `docker compose down -v` deletes them).
-- Added `restart: on-failure` policies to the worker and result services, so they recover automatically if PostgreSQL is temporarily unavailable (the worker exits on a failed database write, and result loses its connection mid-run).
+- Added `restart: always` policies to the worker and result services, so they recover automatically if PostgreSQL is temporarily unavailable (the worker exits on a failed database write, and result loses its connection mid-run), and come back after a host reboot.
+- Redis now requires a password (`requirepass`), set through the `REDIS_PASSWORD` variable, so poll and worker authenticate to the queue automatically.
+- All environment variables are centralized in the .env file (see How to run), so recreating the containers requires no manual configuration.
 - Added a BuildKit cache mount for the Maven dependencies in the worker Dockerfile, so changing a dependency version in `pom.xml` does not re-download the whole dependency cache.
 
 ## How to run
 
-Create the .env file at the root of the project, next to compose.yaml and insert this line into it: POSTGRES_PASSWORD=my-password
+Create the .env file at the root of the project, next to compose.yaml, and fill in the following variables (a ready-to-copy template is provided in `.env.example`):
+
+```
+POSTGRES_PASSWORD=my-password
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=db
+POSTGRES_USER=user
+
+REDIS_HOST=redis
+REDIS_PASSWORD=my-redis-password
+```
+
 Docker Compose requires the .env file.
 To launch it, simply run this command: docker compose up --build
 Once the command has been run, just open a browser and enter http://localhost:8080 and http://localhost:8081 to launch the poll (8080) and the results page (8081).
